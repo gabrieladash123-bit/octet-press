@@ -5,6 +5,8 @@
 [![GenVM checks](https://github.com/gabrieladash123-bit/octet-press/actions/workflows/checks.yml/badge.svg)](https://github.com/gabrieladash123-bit/octet-press/actions/workflows/checks.yml)
 [Contract](contracts/octet_press.py) · [Direct tests](tests/direct) · [Submission](SUBMISSION.md)
 
+[StudioNet contract](https://explorer-studio.genlayer.com/address/0xC8b8fd7f9643a12cBC9e15F6ce6e0BC7FD748884) · [Proof journal](proofs/studionet.json) · [Hosted verification](https://github.com/gabrieladash123-bit/octet-press/actions/runs/47093697492)
+
 OctetPress gives cooperating contracts a common canonical Huffman codebook. A participant supplies a published RFC number. The leader and validators fetch the text independently from the RFC Editor, count every byte, and construct the same code lengths. Other contracts can encode and decode bounded binary messages using the agreed codebook ID.
 
 ```mermaid
@@ -35,6 +37,15 @@ Codewords are packed most-significant bit first. The frame carries lowercase hex
 | `encode(id, data_hex)` | Return the payload hex and exact bit length. |
 | `decode(id, payload_hex, bit_length)` | Return the original lowercase hex, or `None` for an invalid frame. |
 
+## StudioNet proof
+
+Validators agreed on a codebook derived from 28,360 bytes of RFC 8259. Both transactions finalized with 3 of 5 agree votes. The proof checked two byte-for-byte round trips and rejection of nonzero padding and a truncated codeword. [Deployment transaction](https://explorer-studio.genlayer.com/tx/0x99e37aa39f281f92ec39ca10426c0d14c75f78aaa4c3100c938e2e447a13eb17) · [Codebook transaction](https://explorer-studio.genlayer.com/tx/0xa69fc5f9131577d631647955e7cf6c75d02c434e41bb92f0a17ac6db83e209fa)
+
+| Message | Input bytes | Payload bits | Packed bytes |
+| --- | ---: | ---: | ---: |
+| Example JSON message | 102 | 520 | 65 |
+| Each byte value once | 256 | 3,254 | 407 |
+
 ## Checks
 
 ```sh
@@ -44,6 +55,7 @@ genvm-lint check contracts/octet_press.py
 python -m pytest tests/direct -q
 npm ci
 npm run preflight
+npm run verify
 ```
 
 Replay rebuilds the codebook using a separate priority-queue implementation and constructs the packed frame independently. It checks every octet and rejects altered padding and an incomplete codeword through the live contract.
